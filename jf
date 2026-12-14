@@ -23,9 +23,16 @@ export CONFIG_DIR
 export MEDIA_DIR="${MEDIA_DIR:-}" # required for start/up, set in .env
 
 die() { echo "jf: $*" >&2; exit 1; }
-# `podman compose` only exists since podman 4.7; Debian 12 ships 4.3 with the standalone podman-compose
+# Prefer standalone podman-compose: `podman compose` delegates to docker-compose when its plugin is
+# installed, and that plugin tries to reach the Docker daemon/socket instead of Podman's.
 compose() {
-  if podman compose version >/dev/null 2>&1; then podman compose "$@"; else podman-compose "$@"; fi
+  if command -v podman-compose >/dev/null 2>&1; then
+    podman-compose "$@"
+  elif podman compose version >/dev/null 2>&1; then
+    podman compose "$@"
+  else
+    die "podman-compose not installed"
+  fi
 }
 is_mounted() { mountpoint -q "$CONFIG_DIR"; }
 

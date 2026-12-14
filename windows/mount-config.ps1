@@ -14,3 +14,4 @@ $drive = $ProjectWin.Substring(0, 1).ToLower()
 $rest = $ProjectWin.Substring(3) -replace '\\', '/'
 $dArg = if ($Distro) { @('-d', $Distro) } else { @() }
 wsl @dArg -- bash -lc "cd /mnt/$drive/$rest && ./jf up"
+if ($LASTEXITCODE -ne 0) { throw "jf up failed in WSL (exit $LASTEXITCODE)" }
